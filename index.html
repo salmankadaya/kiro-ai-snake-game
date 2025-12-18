@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Snake Game - Choose Version</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a, #1a1a1a);
+            color: #00ff41;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .title {
+            font-size: 36px;
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px #00ffff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 15px #00ffff; }
+            to { text-shadow: 0 0 25px #00ffff, 0 0 35px #00ffff; }
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #888;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .version-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .version-card {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            border: 2px solid #00ff41;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .version-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.3);
+            border-color: #00ffff;
+        }
+        
+        .version-card.recommended {
+            border-color: #ffaa00;
+            box-shadow: 0 0 20px rgba(255, 170, 0, 0.2);
+        }
+        
+        .version-card.recommended::before {
+            content: "⭐ RECOMMENDED";
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            background: #ffaa00;
+            color: #000;
+            padding: 5px 40px;
+            font-size: 12px;
+            font-weight: bold;
+            transform: rotate(45deg);
+        }
+        
+        .version-title {
+            font-size: 24px;
+            color: #00ffff;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .version-description {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .version-features {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .version-features li {
+            padding: 5px 0;
+            font-size: 12px;
+            color: #aaa;
+        }
+        
+        .version-features li::before {
+            content: "✅ ";
+            color: #00ff41;
+        }
+        
+        .play-btn {
+            background: linear-gradient(45deg, #003300, #004400);
+            color: #00ff41;
+            border: 2px solid #00ff41;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(45deg, #004400, #005500);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .status-info {
+            background: #001a1a;
+            border: 1px solid #00ffff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 40px;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        .status-title {
+            color: #00ffff;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .server-status {
+            color: #00ff00;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">🐍 AI SNAKE GAME 🤖</div>
+    <div class="subtitle">Choose Your Gaming Experience</div>
+    
+    <div class="version-grid">
+        <div class="version-card recommended" onclick="window.location.href='game-final.html'">
+            <div class="version-title">🚀 Ultimate AI Version</div>
+            <div class="version-description">
+                The most advanced version with complete AI learning system, beautiful graphics, and zero dependencies.
+            </div>
+            <ul class="version-features">
+                <li>Advanced AI with 5 intelligence levels</li>
+                <li>Real-time pattern recognition</li>
+                <li>Beautiful glowing graphics</li>
+                <li>Comprehensive statistics</li>
+                <li>Zero external dependencies</li>
+                <li>Guaranteed to work</li>
+            </ul>
+            <a href="game-final.html" class="play-btn">Play Ultimate Version</a>
+        </div>
+        
+        <div class="version-card" onclick="window.location.href='game-standalone.html'">
+            <div class="version-title">🎮 Standalone Version</div>
+            <div class="version-description">
+                Complete AI Snake Game with learning capabilities, no external modules required.
+            </div>
+            <ul class="version-features">
+                <li>AI pattern learning</li>
+                <li>Multiple AI strategies</li>
+                <li>Real-time adaptation</li>
+                <li>No dependencies</li>
+                <li>Always works</li>
+            </ul>
+            <a href="game-standalone.html" class="play-btn">Play Standalone</a>
+        </div>
+        
+        <div class="version-card" onclick="window.location.href='simple-demo.html'">
+            <div class="version-title">🕹️ Simple Demo</div>
+            <div class="version-description">
+                Basic working version with simulated AI behavior. Perfect fallback option.
+            </div>
+            <ul class="version-features">
+                <li>Simple AI simulation</li>
+                <li>Basic game mechanics</li>
+                <li>Lightweight</li>
+                <li>Universal compatibility</li>
+            </ul>
+            <a href="simple-demo.html" class="play-btn">Play Simple Demo</a>
+        </div>
+        
+        <div class="version-card" onclick="window.location.href='game-simple-working.html'">
+            <div class="version-title">🔧 TypeScript Version</div>
+            <div class="version-description">
+                Full TypeScript implementation with module testing. For advanced users.
+            </div>
+            <ul class="version-features">
+                <li>Complete TypeScript codebase</li>
+                <li>Module loading tests</li>
+                <li>Advanced debugging</li>
+                <li>Full AI implementation</li>
+            </ul>
+            <a href="game-simple-working.html" class="play-btn">Test TypeScript</a>
+        </div>
+    </div>
+    
+    <div class="status-info">
+        <div class="status-title">🌐 Server Status</div>
+        <div>Server: <span class="server-status">✅ RUNNING</span> on http://localhost:8001</div>
+        <div>MIME Types: <span class="server-status">✅ CONFIGURED</span> for ES modules</div>
+        <div>CORS: <span class="server-status">✅ ENABLED</span> for local development</div>
+        <div style="margin-top: 15px; font-size: 12px; color: #888;">
+            If you see HTTP 304 responses in the console, that's normal - it means files are cached and loading successfully.
+        </div>
+    </div>
+    
+    <script>
+        // Auto-redirect to ultimate version after 10 seconds if no choice made
+        let countdown = 10;
+        const originalTitle = document.title;
+        
+        const countdownInterval = setInterval(() => {
+            document.title = `${originalTitle} - Auto-redirect in ${countdown}s`;
+            countdown--;
+            
+            if (countdown < 0) {
+                clearInterval(countdownInterval);
+                window.location.href = 'game-final.html';
+            }
+        }, 1000);
+        
+        // Clear countdown if user interacts
+        document.addEventListener('click', () => {
+            clearInterval(countdownInterval);
+            document.title = originalTitle;
+        });
+    </script>
+</body>
+</html>

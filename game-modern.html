@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Snake Game - Modern</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .title {
+            font-size: 24px;
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        .game-canvas {
+            border: 2px solid #00ff41;
+            background: #000;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: #003300;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 3px;
+        }
+        
+        .btn:hover {
+            background: #004400;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">AI SNAKE GAME</div>
+    
+    <canvas id="gameCanvas" class="game-canvas" width="800" height="600"></canvas>
+    
+    <div class="controls">
+        <button class="btn" id="startBtn">Start New Game</button>
+        <button class="btn" id="pauseBtn">Pause/Resume</button>
+        <button class="btn" id="statsBtn">Show Statistics</button>
+    </div>
+
+    <script type="module">
+        // Import from the compiled ES modules
+        import { AISnakeGame } from './dist/index.js';
+        
+        let game;
+        
+        async function initializeGame() {
+            try {
+                const canvas = document.getElementById('gameCanvas');
+                game = new AISnakeGame(canvas);
+                await game.initialize();
+                
+                console.log('Game initialized successfully!');
+                
+                // Set up event listeners
+                document.getElementById('startBtn').addEventListener('click', () => {
+                    game.startNewGame();
+                });
+                
+                document.getElementById('pauseBtn').addEventListener('click', () => {
+                    if (game.isGameActive && game.isGameActive()) {
+                        game.pauseGame();
+                    } else {
+                        game.resumeGame();
+                    }
+                });
+                
+                document.getElementById('statsBtn').addEventListener('click', () => {
+                    const stats = game.getGameStatistics();
+                    console.log('Game Statistics:', stats);
+                    alert('Statistics logged to console (F12 to view)');
+                });
+                
+            } catch (error) {
+                console.error('Failed to initialize game:', error);
+                alert('Failed to initialize game. Check console for details.');
+            }
+        }
+        
+        // Initialize when page loads
+        initializeGame();
+    </script>
+</body>
+</html>

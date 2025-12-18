@@ -1,0 +1,25 @@
+{
+  "ai": {
+    "learningRate": 0.1,
+    "adaptationRate": 0.05,
+    "patternMemorySize": 1000,
+    "decisionTimeout": 100,
+    "confidenceThreshold": 0.7,
+    "explorationRate": 0.2
+  },
+  "game": {
+    "boardWidth": 40,
+    "boardHeight": 30,
+    "initialSnakeLength": 3,
+    "foodSpawnRate": 1,
+    "gameSpeed": 150,
+    "maxPowerUps": 3
+  },
+  "difficulty": {
+    "minDifficulty": 0.1,
+    "maxDifficulty": 1.0,
+    "scalingFactor": 0.1,
+    "assessmentWindow": 5
+  },
+  "version": "1.0.0"
+}

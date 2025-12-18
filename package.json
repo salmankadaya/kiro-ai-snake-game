@@ -1,0 +1,25 @@
+{
+  "name": "ai-snake-game",
+  "version": "1.0.0",
+  "description": "An AI-enhanced version of the classic Snake game with machine learning opponents",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "keywords": ["snake", "game", "ai", "machine-learning", "typescript"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^5.0.0",
+    "fast-check": "^3.15.0"
+  },
+  "dependencies": {}
+}

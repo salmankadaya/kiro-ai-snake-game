@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Loading Test</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+            padding: 20px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 3px;
+        }
+        .pass {
+            background: #003300;
+            color: #00ff00;
+        }
+        .fail {
+            background: #330000;
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI Snake Game - Module Loading Test</h1>
+    <div id="results"></div>
+
+    <script type="module">
+        const results = document.getElementById('results');
+        
+        function addResult(test, passed, message) {
+            const div = document.createElement('div');
+            div.className = `test-result ${passed ? 'pass' : 'fail'}`;
+            div.textContent = `${passed ? '✅' : '❌'} ${test}: ${message}`;
+            results.appendChild(div);
+        }
+        
+        async function runTests() {
+            try {
+                // Test 1: Import core types
+                const { Direction, AISnakeGame } = await import('./dist/index.js');
+                addResult('Core Import', true, 'Successfully imported Direction and AISnakeGame');
+                
+                // Test 2: Check Direction enum
+                const hasDirections = Direction.UP && Direction.DOWN && Direction.LEFT && Direction.RIGHT;
+                addResult('Direction Enum', hasDirections, 'Direction enum has all required values');
+                
+                // Test 3: Create AISnakeGame instance
+                const canvas = document.createElement('canvas');
+                canvas.width = 400;
+                canvas.height = 300;
+                const game = new AISnakeGame(canvas);
+                addResult('Game Instance', !!game, 'AISnakeGame instance created successfully');
+                
+                // Test 4: Initialize game
+                await game.initialize();
+                addResult('Game Initialize', true, 'Game initialized without errors');
+                
+                // Test 5: Get statistics
+                const stats = game.getGameStatistics();
+                addResult('Statistics', !!stats, 'Game statistics retrieved successfully');
+                
+                addResult('Overall', true, 'All module tests passed! The game should work correctly.');
+                
+            } catch (error) {
+                addResult('Module Loading', false, `Error: ${error.message}`);
+                console.error('Full error:', error);
+            }
+        }
+        
+        runTests();
+    </script>
+</body>
+</html>

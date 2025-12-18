@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Snake Game - Test Runner</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            background: #0a0a0a;
+            color: #00ff41;
+        }
+        
+        .title {
+            font-size: 24px;
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        
+        .test-section {
+            background: #1a1a1a;
+            border: 1px solid #00ff41;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+        
+        .test-title {
+            color: #00ffff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .test-result {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        
+        .pass {
+            background: #003300;
+            color: #00ff00;
+        }
+        
+        .fail {
+            background: #330000;
+            color: #ff0000;
+        }
+        
+        .btn {
+            background: #003300;
+            color: #00ff41;
+            border: 1px solid #00ff41;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-family: inherit;
+            border-radius: 3px;
+        }
+        
+        .btn:hover {
+            background: #004400;
+        }
+        
+        .game-canvas {
+            border: 2px solid #00ff41;
+            background: #000;
+            margin: 20px auto;
+            display: block;
+        }
+        
+        .log {
+            background: #000;
+            border: 1px solid #333;
+            padding: 10px;
+            margin: 10px 0;
+            height: 200px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="title">AI SNAKE GAME - SYSTEM TEST</div>
+    
+    <div class="test-section">
+        <div class="test-title">System Tests</div>
+        <button class="btn" onclick="runAllTests()">Run All Tests</button>
+        <button class="btn" onclick="testGameInitialization()">Test Game Initialization</button>
+        <button class="btn" onclick="testAISystem()">Test AI System</button>
+        <button class="btn" onclick="testGameplay()">Test Gameplay</button>
+        <div id="testResults"></div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">Live Game Demo</div>
+        <canvas id="gameCanvas" class="game-canvas" width="400" height="300"></canvas>
+        <div style="text-align: center;">
+            <button class="btn" onclick="startDemo()">Start Demo Game</button>
+            <button class="btn" onclick="pauseDemo()">Pause/Resume</button>
+            <button class="btn" onclick="showGameStats()">Show Stats</button>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <div class="test-title">Console Log</div>
+        <div id="consoleLog" class="log"></div>
+    </div>
+
+    <script type="module">
+        // Import the compiled modules
+        import { AISnakeGame, GameEngine, Snake, Direction } from './dist/index.js';
+        
+        let game;
+        let testResults = [];
+        
+        // Override console.log to capture output
+        const originalLog = console.log;
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const logDiv = document.getElementById('consoleLog');
+            if (logDiv) {
+                logDiv.innerHTML += args.join(' ') + '\n';
+                logDiv.scrollTop = logDiv.scrollHeight;
+            }
+        };
+        
+        // Test functions
+        window.runAllTests = async function() {
+            testResults = [];
+            document.getElementById('testResults').innerHTML = '';
+            
+            console.log('🚀 Starting comprehensive system tests...\n');
+            
+            await testGameInitialization();
+            await testAISystem();
+            await testGameplay();
+            await testDataPersistence();
+            
+            displayTestSummary();
+        };
+        
+        window.testGameInitialization = async function() {
+            console.log('🔧 Testing Game Initialization...');
+            
+            try {
+                // Test 1: Canvas creation
+                const canvas = document.getElementById('gameCanvas');
+                addTestResult('Canvas Element', canvas !== null, 'Canvas element found');
+                
+                // Test 2: Game instance creation
+                game = new AISnakeGame(canvas);
+                addTestResult('Game Instance', game !== null, 'AISnakeGame instance created');
+                
+                // Test 3: Game initialization
+                await game.initialize();
+                addTestResult('Game Initialize', true, 'Game initialized successfully');
+                
+                console.log('✅ Game initialization tests completed\n');
+                
+            } catch (error) {
+                addTestResult('Game Initialize', false, `Error: ${error.message}`);
+                console.log('❌ Game initialization failed:', error);
+            }
+        };
+        
+        window.testAISystem = async function() {
+            console.log('🤖 Testing AI System...');
+            
+            try {
+                if (!game) {
+                    throw new Error('Game not initialized');
+                }
+                
+                // Test AI thinking indicators
+                const aiIndicators = game.getAIThinkingIndicators();
+                addTestResult('AI Indicators', aiIndicators !== null, 'AI thinking indicators available');
+                
+                // Test game statistics
+                const stats = game.getGameStatistics();
+                addTestResult('Game Statistics', stats && stats.aiLearning, 'AI learning statistics available');
+                
+                console.log('AI Statistics:', stats.aiLearning);
+                console.log('✅ AI system tests completed\n');
+                
+            } catch (error) {
+                addTestResult('AI System', false, `Error: ${error.message}`);
+                console.log('❌ AI system test failed:', error);
+            }
+        };
+        
+        window.testGameplay = async function() {
+            console.log('🎮 Testing Gameplay...');
+            
+            try {
+                if (!game) {
+                    throw new Error('Game not initialized');
+                }
+                
+                // Test game start
+                game.startNewGame();
+                addTestResult('Game Start', true, 'Game started successfully');
+                
+                // Wait a bit for game to run
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Test game statistics during play
+                const playStats = game.getGameStatistics();
+                addTestResult('Live Statistics', playStats.aggregated !== null, 'Live statistics available');
+                
+                // Test pause/resume
+                game.pauseGame();
+                addTestResult('Game Pause', true, 'Game paused successfully');
+                
+                game.resumeGame();
+                addTestResult('Game Resume', true, 'Game resumed successfully');
+                
+                console.log('Current Game Stats:', playStats.aggregated);
+                console.log('✅ Gameplay tests completed\n');
+                
+            } catch (error) {
+                addTestResult('Gameplay', false, `Error: ${error.message}`);
+                console.log('❌ Gameplay test failed:', error);
+            }
+        };
+        
+        window.testDataPersistence = async function() {
+            console.log('💾 Testing Data Persistence...');
+            
+            try {
+                if (!game) {
+                    throw new Error('Game not initialized');
+                }
+                
+                // Test save progress
+                const saveResult = await game.saveProgress();
+                addTestResult('Save Progress', typeof saveResult === 'boolean', 'Save progress function works');
+                
+                // Test export data
+                const exportData = await game.exportGameData();
+                addTestResult('Export Data', exportData !== null, 'Data export function works');
+                
+                if (exportData) {
+                    console.log('Export data sample:', exportData.substring(0, 200) + '...');
+                }
+                
+                console.log('✅ Data persistence tests completed\n');
+                
+            } catch (error) {
+                addTestResult('Data Persistence', false, `Error: ${error.message}`);
+                console.log('❌ Data persistence test failed:', error);
+            }
+        };
+        
+        // Demo functions
+        window.startDemo = function() {
+            if (game) {
+                game.startNewGame();
+                console.log('🎮 Demo game started!');
+            } else {
+                console.log('❌ Game not initialized. Run tests first.');
+            }
+        };
+        
+        window.pauseDemo = function() {
+            if (game) {
+                game.pauseGame();
+                console.log('⏸️ Demo game paused/resumed');
+            }
+        };
+        
+        window.showGameStats = function() {
+            if (game) {
+                const stats = game.getGameStatistics();
+                console.log('📊 Current Game Statistics:');
+                console.log('- Total Games:', stats.aggregated.totalGames);
+                console.log('- AI Confidence:', Math.round(stats.aiLearning.confidenceLevel * 100) + '%');
+                console.log('- Current Difficulty:', stats.difficulty.currentDifficulty);
+                console.log('- Performance Trend:', stats.trends.performanceTrend);
+            }
+        };
+        
+        // Helper functions
+        function addTestResult(testName, passed, message) {
+            testResults.push({ name: testName, passed, message });
+            
+            const resultsDiv = document.getElementById('testResults');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${passed ? 'pass' : 'fail'}`;
+            resultDiv.textContent = `${passed ? '✅' : '❌'} ${testName}: ${message}`;
+            resultsDiv.appendChild(resultDiv);
+        }
+        
+        function displayTestSummary() {
+            const passed = testResults.filter(r => r.passed).length;
+            const total = testResults.length;
+            
+            console.log(`\n📋 TEST SUMMARY: ${passed}/${total} tests passed`);
+            
+            if (passed === total) {
+                console.log('🎉 All tests passed! The AI Snake Game system is working correctly.');
+            } else {
+                console.log('⚠️ Some tests failed. Check the results above for details.');
+            }
+        }
+        
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            console.log('🎯 AI Snake Game Test Runner loaded');
+            console.log('Click "Run All Tests" to start comprehensive testing\n');
+        });
+    </script>
+</body>
+</html>

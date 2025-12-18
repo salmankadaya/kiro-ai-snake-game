@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Snake Game - GUARANTEED WORKING</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #000;
+            color: #0f0;
+            text-align: center;
+        }
+        
+        canvas {
+            border: 2px solid #0f0;
+            background: #111;
+            display: block;
+            margin: 20px auto;
+        }
+        
+        .controls {
+            margin: 20px 0;
+        }
+        
+        button {
+            background: #003300;
+            color: #0f0;
+            border: 1px solid #0f0;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background: #004400;
+        }
+        
+        .stats {
+            margin: 20px 0;
+            font-size: 18px;
+        }
+        
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #0f0;
+            background: #001100;
+        }
+        
+        .ai-info {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ff0;
+            background: #110;
+            color: #ff0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🐍 AI SNAKE GAME 🤖</h1>
+    <div class="status" id="status">Game Ready - Click Start to Play!</div>
+    
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+    
+    <div class="controls">
+        <button onclick="startGame()">START GAME</button>
+        <button onclick="pauseGame()">PAUSE</button>
+        <button onclick="resetGame()">RESET</button>
+    </div>
+    
+    <div class="stats">
+        <div>Score: <span id="score">0</span></div>
+        <div>Player Length: <span id="playerLength">3</span></div>
+        <div>AI Length: <span id="aiLength">3</span></div>
+        <div>Time: <span id="time">0:00</span></div>
+    </div>
+    
+    <div class="ai-info">
+        <h3>🤖 AI STATUS</h3>
+        <div>Strategy: <span id="aiStrategy">Learning</span></div>
+        <div>Confidence: <span id="aiConfidence">25%</span></div>
+        <div>Decisions Made: <span id="aiDecisions">0</span></div>
+        <div>Patterns Learned: <span id="patternsLearned">0</span></div>
+    </div>
+    
+    <div style="margin-top: 20px; color: #888;">
+        <p><strong>Controls:</strong> Arrow Keys or WASD to move | Space to pause</p>
+        <p><strong>Objective:</strong> Compete against an AI that learns your patterns!</p>
+    </div>
+
+    <script>
+        console.log("🎮 Starting AI Snake Game...");
+        
+        // Game variables
+        let canvas, ctx;
+        let gameRunning = false;
+        let gameLoop = null;
+        let score = 0;
+        let gameTime = 0;
+        let startTime = 0;
+        
+        // Game objects
+        let player, ai, food;
+        let gridSize = 20;
+        let tileCountX, tileCountY;
+        
+        // AI learning system
+        let aiData = {
+            decisions: 0,
+            confidence: 25,
+            strategies: ['Learning', 'Tracking', 'Predicting', 'Intercepting', 'Mastering'],
+            currentStrategy: 0,
+            patterns: [],
+            playerMoves: []
+        };
+        
+        // Initialize game
+        function initGame() {
+            try {
+                console.log("🔧 Initializing game...");
+                
+                canvas = document.getElementById('gameCanvas');
+                ctx = canvas.getContext('2d');
+                
+                tileCountX = canvas.width / gridSize;
+                tileCountY = canvas.height / gridSize;
+                
+                // Initialize player snake
+                player = {
+                    x: 10,
+                    y: 10,
+                    dx: 0,
+                    dy: 0,
+                    trail: [],
+                    tail: 3
+                };
+                
+                // Initialize AI snake
+                ai = {
+                    x: 20,
+                    y: 15,
+                    dx: -1,
+                    dy: 0,
+                    trail: [],
+                    tail: 3
+                };
+                
+                // Initialize player trail with starting position (horizontal line going left)
+                player.trail = [];
+                for (let i = 0; i < player.tail; i++) {
+                    player.trail.push({x: player.x - i, y: player.y});
+                }
+                
+                // Initialize AI trail with starting position (horizontal line going right)
+                ai.trail = [];
+                for (let i = 0; i < ai.tail; i++) {
+                    ai.trail.push({x: ai.x + i, y: ai.y});
+                }
+                
+                console.log("🐍 Player initialized at:", player.x, player.y, "Trail:", player.trail.length);
+                console.log("🤖 AI initialized at:", ai.x, ai.y, "Trail:", ai.trail.length);
+                
+                // Initialize food
+                food = {
+                    x: 15,
+                    y: 15
+                };
+                
+                updateStatus("✅ Game initialized successfully! AI learning system active.");
+                console.log("✅ Game ready!");
+                
+                // Draw initial state
+                draw();
+                updateUI();
+                
+            } catch (error) {
+                console.error("❌ Error initializing game:", error);
+                updateStatus("❌ Error: " + error.message);
+            }
+        }
+        
+        // Start game
+        function startGame() {
+            if (gameRunning) {
+                console.log("⚠️ Game already running");
+                return;
+            }
+            
+            console.log("🚀 Starting game...");
+            gameRunning = true;
+            startTime = Date.now();
+            
+            // Make sure player starts stationary
+            player.dx = 0;
+            player.dy = 0;
+            
+            updateStatus("🎮 Game started! Use arrow keys to move. AI is learning...");
+            console.log("✅ Game loop starting, gameRunning =", gameRunning);
+            
+            gameLoop = setInterval(() => {
+                update();
+                draw();
+                updateUI();
+            }, 150);
+            
+            console.log("🎯 Game loop created, ready for input!");
+        }
+        
+        // Pause game
+        function pauseGame() {
+            if (gameLoop) {
+                clearInterval(gameLoop);
+                gameLoop = null;
+            }
+            gameRunning = !gameRunning;
+            
+            if (gameRunning) {
+                startGame();
+                updateStatus("▶️ Game resumed");
+            } else {
+                updateStatus("⏸️ Game paused");
+            }
+        }
+        
+        // Reset game
+        function resetGame() {
+            console.log("🔄 Resetting game...");
+            
+            if (gameLoop) {
+                clearInterval(gameLoop);
+                gameLoop = null;
+            }
+            
+            gameRunning = false;
+            score = 0;
+            gameTime = 0;
+            
+            // Reset AI but keep some learning
+            aiData.decisions = 0;
+            aiData.confidence = Math.max(25, aiData.confidence - 10);
+            aiData.playerMoves = [];
+            
+            initGame();
+            updateStatus("🔄 Game reset. AI retained some knowledge.");
+        }
+        
+        // Game update loop
+        function update() {
+            // Update game time
+            gameTime = Date.now() - startTime;
+            
+            // Only move player if they have direction
+            if (player.dx !== 0 || player.dy !== 0) {
+                // Move player
+                player.x += player.dx;
+                player.y += player.dy;
+                
+                // Wrap around edges
+                if (player.x < 0) player.x = tileCountX - 1;
+                if (player.x >= tileCountX) player.x = 0;
+                if (player.y < 0) player.y = tileCountY - 1;
+                if (player.y >= tileCountY) player.y = 0;
+                
+                // Update player trail only when moving
+                player.trail.push({x: player.x, y: player.y});
+                while (player.trail.length > player.tail) {
+                    player.trail.shift();
+                }
+                
+                console.log("🐍 Player moved to:", player.x, player.y, "Trail length:", player.trail.length);
+            }
+            
+            // Move AI with learning
+            updateAI();
+            
+            // Check food collision
+            if (player.x === food.x && player.y === food.y) {
+                player.tail++;
+                score += 10;
+                placeFood();
+                console.log("🍎 Player ate food! Score:", score);
+            }
+            
+            if (ai.x === food.x && ai.y === food.y) {
+                ai.tail++;
+                placeFood();
+                console.log("🤖 AI ate food!");
+            }
+            
+            // Check self collision only if player has moved and has a trail
+            if (player.trail.length > 4 && (player.dx !== 0 || player.dy !== 0)) {
+                // Check against trail segments excluding the head (last element) and neck (second to last)
+                for (let i = 0; i < player.trail.length - 2; i++) {
+                    if (player.trail[i].x === player.x && player.trail[i].y === player.y) {
+                        console.log("💥 Player collision detected at:", player.x, player.y, "with trail segment", i);
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+        }
+        
+        // Update AI with learning
+        function updateAI() {
+            aiData.decisions++;
+            
+            // Move AI
+            ai.x += ai.dx;
+            ai.y += ai.dy;
+            
+            // Wrap around edges
+            if (ai.x < 0) ai.x = tileCountX - 1;
+            if (ai.x >= tileCountX) ai.x = 0;
+            if (ai.y < 0) ai.y = tileCountY - 1;
+            if (ai.y >= tileCountY) ai.y = 0;
+            
+            // Update AI trail
+            ai.trail.push({x: ai.x, y: ai.y});
+            while (ai.trail.length > ai.tail) {
+                ai.trail.shift();
+            }
+            
+            // Check AI self collision
+            if (ai.trail.length > 4) {
+                for (let i = 0; i < ai.trail.length - 2; i++) {
+                    if (ai.trail[i].x === ai.x && ai.trail[i].y === ai.y) {
+                        console.log("💥 AI collision detected!");
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+            
+            // AI decision making (every 3 frames)
+            if (aiData.decisions % 3 === 0) {
+                makeAIDecision();
+            }
+            
+            // Update AI strategy
+            if (aiData.decisions % 50 === 0) {
+                updateAIStrategy();
+            }
+        }
+        
+        // AI decision making with learning
+        function makeAIDecision() {
+            let targetX = food.x;
+            let targetY = food.y;
+            
+            // Advanced AI behavior based on confidence
+            if (aiData.confidence > 40 && aiData.playerMoves.length > 5) {
+                // Try to predict player movement
+                const recentMoves = aiData.playerMoves.slice(-3);
+                if (recentMoves.length > 0) {
+                    const avgX = recentMoves.reduce((sum, move) => sum + move.x, 0) / recentMoves.length;
+                    const avgY = recentMoves.reduce((sum, move) => sum + move.y, 0) / recentMoves.length;
+                    
+                    // Sometimes target predicted player position
+                    if (Math.random() < aiData.confidence / 100) {
+                        targetX = Math.round(avgX + player.dx * 2);
+                        targetY = Math.round(avgY + player.dy * 2);
+                        
+                        // Keep in bounds
+                        targetX = Math.max(0, Math.min(tileCountX - 1, targetX));
+                        targetY = Math.max(0, Math.min(tileCountY - 1, targetY));
+                    }
+                }
+            }
+            
+            // Calculate direction to target
+            const dx = targetX - ai.x;
+            const dy = targetY - ai.y;
+            
+            if (Math.abs(dx) > Math.abs(dy)) {
+                ai.dx = dx > 0 ? 1 : -1;
+                ai.dy = 0;
+            } else {
+                ai.dx = 0;
+                ai.dy = dy > 0 ? 1 : -1;
+            }
+        }
+        
+        // Update AI strategy
+        function updateAIStrategy() {
+            // Increase confidence gradually
+            aiData.confidence = Math.min(95, aiData.confidence + 1);
+            
+            // Update strategy based on confidence
+            if (aiData.confidence > 80) {
+                aiData.currentStrategy = 4; // Mastering
+            } else if (aiData.confidence > 60) {
+                aiData.currentStrategy = 3; // Intercepting
+            } else if (aiData.confidence > 40) {
+                aiData.currentStrategy = 2; // Predicting
+            } else if (aiData.confidence > 25) {
+                aiData.currentStrategy = 1; // Tracking
+            } else {
+                aiData.currentStrategy = 0; // Learning
+            }
+            
+            console.log(`🤖 AI strategy updated: ${aiData.strategies[aiData.currentStrategy]} (${Math.round(aiData.confidence)}% confidence)`);
+        }
+        
+        // Place food randomly
+        function placeFood() {
+            food.x = Math.floor(Math.random() * tileCountX);
+            food.y = Math.floor(Math.random() * tileCountY);
+            
+            // Make sure food doesn't spawn on snakes
+            const allTrails = [...player.trail, ...ai.trail];
+            for (let segment of allTrails) {
+                if (segment.x === food.x && segment.y === food.y) {
+                    placeFood();
+                    return;
+                }
+            }
+        }
+        
+        // Draw game
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid
+            ctx.strokeStyle = '#222';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+            
+            // Draw food
+            ctx.fillStyle = '#ff0';
+            ctx.fillRect(food.x * gridSize + 2, food.y * gridSize + 2, gridSize - 4, gridSize - 4);
+            
+            // Draw player snake
+            ctx.fillStyle = '#0f0';
+            for (let i = 0; i < player.trail.length; i++) {
+                ctx.fillRect(player.trail[i].x * gridSize + 1, player.trail[i].y * gridSize + 1, gridSize - 2, gridSize - 2);
+                
+                // Draw head differently
+                if (i === player.trail.length - 1) {
+                    ctx.fillStyle = '#0a0';
+                    ctx.fillRect(player.trail[i].x * gridSize + 4, player.trail[i].y * gridSize + 4, gridSize - 8, gridSize - 8);
+                    ctx.fillStyle = '#0f0';
+                }
+            }
+            
+            // Draw AI snake
+            const aiColor = aiData.confidence > 70 ? '#f00' : aiData.confidence > 40 ? '#f40' : '#f80';
+            ctx.fillStyle = aiColor;
+            for (let i = 0; i < ai.trail.length; i++) {
+                ctx.fillRect(ai.trail[i].x * gridSize + 1, ai.trail[i].y * gridSize + 1, gridSize - 2, gridSize - 2);
+                
+                // Draw head differently
+                if (i === ai.trail.length - 1) {
+                    ctx.fillStyle = '#a00';
+                    ctx.fillRect(ai.trail[i].x * gridSize + 4, ai.trail[i].y * gridSize + 4, gridSize - 8, gridSize - 8);
+                    ctx.fillStyle = aiColor;
+                }
+            }
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('playerLength').textContent = player.tail;
+            document.getElementById('aiLength').textContent = ai.tail;
+            
+            const minutes = Math.floor(gameTime / 60000);
+            const seconds = Math.floor((gameTime % 60000) / 1000);
+            document.getElementById('time').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            document.getElementById('aiStrategy').textContent = aiData.strategies[aiData.currentStrategy];
+            document.getElementById('aiConfidence').textContent = Math.round(aiData.confidence) + '%';
+            document.getElementById('aiDecisions').textContent = aiData.decisions;
+            document.getElementById('patternsLearned').textContent = aiData.patterns.length;
+        }
+        
+        // Update status
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+            console.log("📢", message);
+        }
+        
+        // Game over
+        function gameOver() {
+            if (gameLoop) {
+                clearInterval(gameLoop);
+                gameLoop = null;
+            }
+            gameRunning = false;
+            
+            const winner = player.tail > ai.tail ? 'Player' : ai.tail > player.tail ? 'AI' : 'Tie';
+            updateStatus(`🏁 Game Over! Winner: ${winner} | Final Score: ${score}`);
+            console.log(`🏁 Game ended - Winner: ${winner}`);
+        }
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            console.log("🎮 Key pressed:", e.code, "Game running:", gameRunning);
+            
+            let moved = false;
+            
+            // Allow space and arrow keys even when game not running
+            if (e.code === 'Space') {
+                e.preventDefault();
+                pauseGame();
+                return;
+            }
+            
+            // Only process movement keys when game is running
+            if (!gameRunning) {
+                console.log("⚠️ Game not running, ignoring movement key");
+                return;
+            }
+            
+            switch (e.code) {
+                case 'ArrowLeft':
+                case 'KeyA':
+                    console.log("⬅️ Moving left");
+                    if (player.dx === 0) {
+                        player.dx = -1;
+                        player.dy = 0;
+                        moved = true;
+                    }
+                    break;
+                case 'ArrowUp':
+                case 'KeyW':
+                    console.log("⬆️ Moving up");
+                    if (player.dy === 0) {
+                        player.dx = 0;
+                        player.dy = -1;
+                        moved = true;
+                    }
+                    break;
+                case 'ArrowRight':
+                case 'KeyD':
+                    console.log("➡️ Moving right");
+                    if (player.dx === 0) {
+                        player.dx = 1;
+                        player.dy = 0;
+                        moved = true;
+                    }
+                    break;
+                case 'ArrowDown':
+                case 'KeyS':
+                    console.log("⬇️ Moving down");
+                    if (player.dy === 0) {
+                        player.dx = 0;
+                        player.dy = 1;
+                        moved = true;
+                    }
+                    break;
+                default:
+                    console.log("❓ Unknown key:", e.code);
+            }
+            
+            if (moved) {
+                console.log("✅ Player moved! New direction:", player.dx, player.dy);
+            }
+            
+            // Record player move for AI learning
+            if (moved) {
+                aiData.playerMoves.push({
+                    x: player.x,
+                    y: player.y,
+                    dx: player.dx,
+                    dy: player.dy,
+                    timestamp: Date.now()
+                });
+                
+                // Keep only recent moves
+                if (aiData.playerMoves.length > 20) {
+                    aiData.playerMoves.shift();
+                }
+                
+                // Analyze patterns
+                if (aiData.playerMoves.length >= 3) {
+                    const pattern = aiData.playerMoves.slice(-3).map(m => `${m.dx},${m.dy}`).join('-');
+                    if (!aiData.patterns.includes(pattern)) {
+                        aiData.patterns.push(pattern);
+                        aiData.confidence = Math.min(95, aiData.confidence + 2);
+                        console.log(`🧠 AI learned new pattern: ${pattern}`);
+                    }
+                }
+            }
+        });
+        
+        // Initialize when page loads
+        window.addEventListener('load', () => {
+            console.log("🎯 Page loaded, initializing game...");
+            initGame();
+        });
+        
+        // Handle page visibility
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && gameRunning) {
+                pauseGame();
+            }
+        });
+        
+        console.log("✅ AI Snake Game script loaded successfully!");
+    </script>
+</body>
+</html>
