@@ -113,3 +113,13 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Unnecessary development files
+*-test.html
+test-*.html
+*-demo.html
+quick-*.js
+module-test.*
+BLOG_VISUAL_CHECKLIST.md
+TESTING_GUIDE.md
+VISUAL_GUIDE.md
